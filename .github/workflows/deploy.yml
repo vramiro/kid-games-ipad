@@ -1,0 +1,39 @@
+name: Deploy to Scaleway Serverless Containers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  REGION: ${{ vars.SCW_REGION }}                       # fr-par | nl-ams | pl-waw
+  IMAGE: rg.${{ vars.SCW_REGION }}.scw.cloud/${{ vars.SCW_REGISTRY_NAMESPACE }}/kid-games:${{ github.sha }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and push image
+        env:
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+        run: |
+          echo "$SCW_SECRET_KEY" | docker login "rg.${REGION}.scw.cloud" -u nologin --password-stdin
+          docker build --platform linux/amd64 -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - name: Roll out new image
+        uses: scaleway/action-scw@v0
+        with:
+          access-key: ${{ secrets.SCW_ACCESS_KEY }}
+          secret-key: ${{ secrets.SCW_SECRET_KEY }}
+          default-project-id: ${{ vars.SCW_PROJECT_ID }}
+          args: container container update ${{ vars.SCW_CONTAINER_ID }} image=${{ env.IMAGE }} region=${{ vars.SCW_REGION }}
