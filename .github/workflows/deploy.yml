@@ -1,0 +1,45 @@
+name: Deploy to Scaleway bucket
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SRC: .                                  # folder with index.html + the games
+  BUCKET: ${{ vars.SCW_BUCKET }}
+  REGION: ${{ vars.SCW_REGION }}          # fr-par | nl-ams | pl-waw
+  AWS_ACCESS_KEY_ID: ${{ secrets.SCW_ACCESS_KEY }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.SCW_SECRET_KEY }}
+  AWS_DEFAULT_REGION: ${{ vars.SCW_REGION }}
+  # aws-cli >= 2.23 sends CRC checksums by default; keep it to what S3-compatible backends accept
+  AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
+  AWS_RESPONSE_CHECKSUM_VALIDATION: WHEN_REQUIRED
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync
+        run: |
+          set -euo pipefail
+          EP="https://s3.${REGION}.scw.cloud"
+          EXCL=(--exclude ".git/*" --exclude ".github/*" --exclude "*.md" --exclude ".gitignore")
+
+          # Assets first (cacheable), HTML last with no-cache so the iPad always gets the new version.
+          aws s3 sync "$SRC" "s3://$BUCKET" --endpoint-url "$EP" --acl public-read --delete \
+            "${EXCL[@]}" --exclude "*.html" \
+            --cache-control "public, max-age=86400"
+
+          aws s3 sync "$SRC" "s3://$BUCKET" --endpoint-url "$EP" --acl public-read \
+            "${EXCL[@]}" --exclude "*" --include "*.html" \
+            --cache-control "no-cache" --content-type "text/html; charset=utf-8"
