@@ -13,8 +13,10 @@ permissions:
   contents: read
 
 env:
-  REGION: ${{ vars.SCW_REGION }}                       # fr-par | nl-ams | pl-waw
-  IMAGE: rg.${{ vars.SCW_REGION }}.scw.cloud/${{ vars.SCW_REGISTRY_NAMESPACE }}/kid-games:${{ github.sha }}
+  # Not secret: defaults here, overridable with repo variables
+  REGION: ${{ vars.SCW_REGION || 'fr-par' }}
+  REGISTRY_NAMESPACE: ${{ vars.SCW_REGISTRY_NAMESPACE || 'ns-websites' }}
+  CONTAINER_ID: ${{ vars.SCW_CONTAINER_ID || '9d6ecb52-e531-4548-9b23-a215571512d9' }}
 
 jobs:
   deploy:
@@ -26,6 +28,8 @@ jobs:
         env:
           SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
         run: |
+          IMAGE="rg.${REGION}.scw.cloud/${REGISTRY_NAMESPACE}/kid-games:${GITHUB_SHA}"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
           echo "$SCW_SECRET_KEY" | docker login "rg.${REGION}.scw.cloud" -u nologin --password-stdin
           docker build --platform linux/amd64 -t "$IMAGE" .
           docker push "$IMAGE"
@@ -36,4 +40,4 @@ jobs:
           access-key: ${{ secrets.SCW_ACCESS_KEY }}
           secret-key: ${{ secrets.SCW_SECRET_KEY }}
           default-project-id: ${{ vars.SCW_PROJECT_ID }}
-          args: container container update ${{ vars.SCW_CONTAINER_ID }} image=${{ env.IMAGE }} region=${{ vars.SCW_REGION }}
+          args: container container update ${{ env.CONTAINER_ID }} image=${{ env.IMAGE }} region=${{ env.REGION }}

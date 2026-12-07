@@ -35,10 +35,10 @@ Set the API key's preferred project to the same project.
 |----------|--------------------------|---------------------------|
 | Secret   | `SCW_ACCESS_KEY`         | API key access key        |
 | Secret   | `SCW_SECRET_KEY`         | API key secret key        |
-| Variable | `SCW_PROJECT_ID`         | project ID                |
-| Variable | `SCW_REGION`             | `fr-par`                  |
-| Variable | `SCW_REGISTRY_NAMESPACE` | `kid-games`               |
-| Variable | `SCW_CONTAINER_ID`       | CONTAINER_ID from step 2  |
+| Variable | `SCW_PROJECT_ID` (optional) | project ID |
+| Variable | `SCW_REGION` (optional) | default `fr-par` |
+| Variable | `SCW_REGISTRY_NAMESPACE` (optional) | default `ns-websites` |
+| Variable | `SCW_CONTAINER_ID` (optional) | default set in workflow |
 
 ## Notes
 
