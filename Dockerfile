@@ -22,8 +22,8 @@ server {
         add_header Cache-Control "no-cache";
     }
 
-    # Serves /404.html if present, nginx's default page otherwise
-    error_page 404 /404.html;
+    # Unknown paths show the launcher copy (error.html)
+    error_page 404 /error.html;
 }
 CONF
 
