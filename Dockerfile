@@ -1,4 +1,4 @@
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:alpine
 
 COPY <<'CONF' /etc/nginx/conf.d/default.conf
 server {
@@ -6,7 +6,7 @@ server {
     root /usr/share/nginx/html;
     index index.html;
     server_tokens off;
-    # TLS is terminated by Scaleway: keep redirects relative (no http://host:8080/...)
+    # TLS terminates at Scaleway: keep redirects relative (no http://host:8080/...)
     absolute_redirect off;
 
     gzip on;
@@ -21,6 +21,9 @@ server {
     location ~* \.html?$ {
         add_header Cache-Control "no-cache";
     }
+
+    # Serves /404.html if present, nginx's default page otherwise
+    error_page 404 /404.html;
 }
 CONF
 

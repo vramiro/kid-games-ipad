@@ -7,33 +7,66 @@ on:
 
 concurrency:
   group: deploy
-  cancel-in-progress: true
+  cancel-in-progress: false   # never interrupt a rollout mid-way
 
 permissions:
   contents: read
 
 env:
-  REGION: ${{ vars.SCW_REGION }}                       # fr-par | nl-ams | pl-waw
-  IMAGE: rg.${{ vars.SCW_REGION }}.scw.cloud/${{ vars.SCW_REGISTRY_NAMESPACE }}/kid-games:${{ github.sha }}
+  REGION: ${{ vars.SCW_REGION || 'fr-par' }}
+  REGISTRY_NAMESPACE: ${{ vars.SCW_REGISTRY_NAMESPACE }}
+  CONTAINER_ID: ${{ vars.SCW_CONTAINER_ID }}
+  IMAGE_NAME: kid-games
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      - name: Check config
+        run: |
+          for v in REGISTRY_NAMESPACE CONTAINER_ID; do
+            [ -n "${!v}" ] || { echo "::error::repo variable SCW_${v} is not set"; exit 1; }
+          done
 
       - name: Build and push image
         env:
           SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
         run: |
-          echo "$SCW_SECRET_KEY" | docker login "rg.${REGION}.scw.cloud" -u nologin --password-stdin
-          docker build --platform linux/amd64 -t "$IMAGE" .
-          docker push "$IMAGE"
+          set -euo pipefail
+          REPO="rg.${REGION}.scw.cloud/${REGISTRY_NAMESPACE}/${IMAGE_NAME}"
+          echo "IMAGE=${REPO}:${GITHUB_SHA}" >> "$GITHUB_ENV"
+          printf '%s' "$SCW_SECRET_KEY" | docker login "rg.${REGION}.scw.cloud" -u nologin --password-stdin
+          docker build --platform linux/amd64 -t "${REPO}:${GITHUB_SHA}" -t "${REPO}:latest" .
+          docker push "${REPO}:${GITHUB_SHA}"
+          docker push "${REPO}:latest"
 
-      - name: Roll out new image
-        uses: scaleway/action-scw@v0
-        with:
-          access-key: ${{ secrets.SCW_ACCESS_KEY }}
-          secret-key: ${{ secrets.SCW_SECRET_KEY }}
-          default-project-id: ${{ vars.SCW_PROJECT_ID }}
-          args: container container update ${{ vars.SCW_CONTAINER_ID }} image=${{ env.IMAGE }} region=${{ vars.SCW_REGION }}
+      - name: Update and deploy container
+        env:
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          API="https://api.scaleway.com/containers/v1beta1/regions/${REGION}/containers/${CONTAINER_ID}"
+          scw() { curl -sS -H "X-Auth-Token: ${SCW_SECRET_KEY}" -H "Content-Type: application/json" "$@"; }
+
+          scw --fail-with-body -X PATCH "$API" -d "{\"registry_image\":\"${IMAGE}\"}" > /dev/null
+
+          # 409 = a rollout is already in progress (PATCH may trigger one); polling covers it
+          code=$(scw -o /tmp/deploy.json -w '%{http_code}' -X POST "$API/deploy" -d '{}')
+          case "$code" in 2*|409) ;; *) echo "::error::deploy returned HTTP $code"; cat /tmp/deploy.json; exit 1;; esac
+
+          sleep 5
+          for i in $(seq 1 60); do
+            read -r status image < <(scw --fail-with-body "$API" | jq -r '"\(.status) \(.registry_image)"')
+            echo "[$i] status=$status"
+            if [ "$status" = "error" ]; then
+              scw "$API" | jq -r '.error_message // "no error_message"'; exit 1
+            fi
+            if [ "$status" = "ready" ] && [ "$image" = "$IMAGE" ]; then
+              echo "Deployed $IMAGE"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::timed out waiting for container to be ready"; exit 1
