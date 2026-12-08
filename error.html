@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mes jeux</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Arial Rounded MT Bold","Avenir Next","Trebuchet MS",Arial,sans-serif;background:#fbf6ee;color:#3b2f4a;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+#app{max-width:980px;margin:0 auto;padding:16px 20px 30px}
+.hdr{overflow:hidden;margin-bottom:16px}
+.brand{float:left;font-size:22px;font-weight:800;line-height:44px}
+.brand span{display:inline-block;width:44px;height:44px;line-height:44px;text-align:center;background:#ffcf68;border-radius:14px;margin-right:10px;font-size:24px;vertical-align:top}
+.langs{float:right;font-size:0}
+.langs a{display:inline-block;margin-left:6px;padding:0 14px;height:44px;line-height:44px;border-radius:22px;background:#fff;border:2px solid #efe4d6;font-size:16px;font-weight:800;color:#8a7f95;text-decoration:none}
+.langs a.on{background:#3b2f4a;border-color:#3b2f4a;color:#fff}
+.hero{position:relative;padding:28px 30px;border-radius:28px;margin-bottom:22px;background:#fce5d8;background:-webkit-linear-gradient(left,#fce5d8,#fcecd3 50%,#e9f0f5);background:linear-gradient(to right,#fce5d8,#fcecd3 50%,#e9f0f5);overflow:hidden}
+.hero h1{position:relative;margin:0 0 6px;font-size:40px;line-height:1.1;font-weight:800;max-width:70%}
+.hero p{position:relative;margin:0;font-size:20px;font-weight:700;color:#8a7f95;max-width:70%}
+.hero .deco{position:absolute;right:30px;top:50%;margin-top:-40px;font-size:64px;line-height:80px}
+.cards{font-size:0;margin:0 -8px}
+.card{display:inline-block;vertical-align:top;width:33.333%;padding:0 8px 16px;text-decoration:none;color:#2b2233}
+.card .in{position:relative;display:block;height:260px;padding:22px 20px 70px;border:2px solid;border-radius:26px}
+.card:active .in{opacity:.8}
+.card .ci{display:block;font-size:56px;line-height:66px}
+.card .ct{display:block;margin-top:14px;font-size:23px;line-height:28px;font-weight:800}
+.card .cs{display:block;margin-top:6px;font-size:16px;line-height:21px;font-weight:700;color:#7d7388}
+.card .go{position:absolute;right:16px;bottom:16px;width:46px;height:46px;line-height:42px;font-size:30px;font-weight:700;text-align:center;background:#fff;border-radius:50%;color:#3b2f4a}
+.card .t-peach{background:#ffeddf;border-color:#ffe0c9}
+.card .t-lilac{background:#f0eafb;border-color:#e0d4f6}
+.card .t-green{background:#e8f5e7;border-color:#d8ecd6}
+.foot{margin-top:8px;text-align:center;font-size:16px;font-weight:700;color:#a99fb3}
+@media (max-width:820px){
+  .card{width:100%}
+  .card .in{height:auto;min-height:130px;padding:30px 70px 18px 104px}
+  .card .ci{position:absolute;left:22px;top:50%;margin-top:-33px}
+  .card .ct{margin-top:0}
+  .card .go{top:50%;bottom:auto;margin-top:-23px}
+  .hero h1{font-size:32px}
+}
+@media (max-width:520px){.brand b{display:none}.hero .deco{display:none}.hero h1,.hero p{max-width:100%}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="brand"><span>🌼</span><b id="tBrand"></b></div>
+    <div class="langs" id="langs"></div>
+  </div>
+  <div class="hero">
+    <h1 id="tTitle"></h1>
+    <p id="tSub"></p>
+    <div class="deco">🎲</div>
+  </div>
+  <div class="cards">
+    <a class="card" href="/maths/index.html"><span class="in t-peach"><span class="ci">🔢</span><span class="ct" id="g1t"></span><span class="cs" id="g1s"></span><span class="go">›</span></span></a>
+    <a class="card" href="/formes/index.html"><span class="in t-lilac"><span class="ci">⭐</span><span class="ct" id="g2t"></span><span class="cs" id="g2s"></span><span class="go">›</span></span></a>
+    <a class="card" href="/donjon/index.html"><span class="in t-green"><span class="ci">🦊</span><span class="ct" id="g3t"></span><span class="cs" id="g3s"></span><span class="go">›</span></span></a>
+  </div>
+  <div class="foot" id="tFoot"></div>
+</div>
+<script>
+(function () {
+  var T = {
+    fr: { brand: 'Mes jeux', title: 'À quoi on joue aujourd’hui ?', sub: 'Choisis un jeu', foot: '💛 On apprend en s’amusant !',
+      g1t: 'Mon petit atelier de maths', g1s: 'Les nombres, les additions et les soustractions',
+      g2t: 'Les Étoiles Néon', g2s: 'Des énigmes avec les formes',
+      g3t: 'Le Donjon des énigmes', g3s: 'Pousse les blocs, trouve les clés' },
+    en: { brand: 'My games', title: 'What shall we play today?', sub: 'Pick a game', foot: '💛 Learning is fun!',
+      g1t: 'My little maths workshop', g1s: 'Numbers, additions and subtractions',
+      g2t: 'The Neon Stars', g2s: 'Puzzles with shapes',
+      g3t: 'The Puzzle Dungeon', g3s: 'Push the blocks, find the keys' },
+    es: { brand: 'Mis juegos', title: '¿A qué jugamos hoy?', sub: 'Elige un juego', foot: '💛 ¡Aprendemos jugando!',
+      g1t: 'Mi taller de mates', g1s: 'Los números, las sumas y las restas',
+      g2t: 'Las Estrellas Neón', g2s: 'Enigmas con las formas',
+      g3t: 'La mazmorra de los enigmas', g3s: 'Empuja los bloques, encuentra las llaves' }
+  };
+  var KEY = 'launcher.lang', lang = 'fr';
+  try { var v = window.localStorage.getItem(KEY); if (v && T[v]) { lang = v; } } catch (e) {}
+
+  function render() {
+    var t = T[lang], k, el;
+    for (k in t) { if (t.hasOwnProperty(k)) { el = document.getElementById(k === 'brand' ? 'tBrand' : k === 'title' ? 'tTitle' : k === 'sub' ? 'tSub' : k === 'foot' ? 'tFoot' : k); if (el) { el.innerHTML = t[k]; } } }
+    document.documentElement.lang = lang;
+    document.title = t.brand;
+    var h = '', ls = ['fr', 'en', 'es'], i;
+    for (i = 0; i < ls.length; i++) { h += '<a href="#" data-l="' + ls[i] + '"' + (ls[i] === lang ? ' class="on"' : '') + '>' + ls[i].toUpperCase() + '</a>'; }
+    document.getElementById('langs').innerHTML = h;
+  }
+
+  document.getElementById('langs').addEventListener('click', function (e) {
+    var a = e.target, l = a.getAttribute && a.getAttribute('data-l');
+    if (!l) { return; }
+    e.preventDefault();
+    lang = l;
+    try { window.localStorage.setItem(KEY, l); } catch (err) {}
+    render();
+  }, false);
+
+  render();
+})();
+</script>
+</body>
+</html>

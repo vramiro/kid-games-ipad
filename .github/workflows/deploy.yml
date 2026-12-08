@@ -30,6 +30,7 @@ jobs:
           for v in REGISTRY_NAMESPACE CONTAINER_ID; do
             [ -n "${!v}" ] || { echo "::error::repo variable SCW_${v} is not set"; exit 1; }
           done
+          [ -f index.html ] || { echo "::error::no index.html at repo root, nothing to serve"; exit 1; }
 
       - name: Build and push image
         env:

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Les Étoiles Néon</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{font-family:"Arial Rounded MT Bold","Avenir Next","Trebuchet MS",Arial,sans-serif;color:#fff;
+  background-color:#1b0a3a;
+  background-image:radial-gradient(circle at 20% 10%,rgba(255,79,163,.35),transparent 40%),
+    radial-gradient(circle at 85% 30%,rgba(47,216,255,.25),transparent 40%),
+    radial-gradient(circle at 50% 100%,rgba(166,107,255,.45),transparent 55%),
+    linear-gradient(180deg,#140630 0%,#2a0d55 60%,#3d1170 100%);
+  background-attachment:fixed;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.sky{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:0}
+.tw{position:absolute;color:#fff;font-size:14px;opacity:.6;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
+#app{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:14px 18px 30px}
+
+/* header */
+.hdr{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center}
+.brand svg{margin-right:10px}
+.brand b{font-size:22px;letter-spacing:1px;color:#ffd6ec;text-shadow:0 0 8px #ff4fa3}
+.langs button{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35);border-radius:20px;
+  padding:7px 13px;margin-left:6px;font-size:16px;font-weight:bold}
+.langs button.on{background:#ff4fa3;border-color:#ffd6ec;box-shadow:0 0 12px #ff4fa3}
+
+/* hero */
+.hero{margin:16px 0 14px;padding:22px 26px;border-radius:28px;border:3px solid #ff4fa3;
+  background:linear-gradient(120deg,rgba(255,79,163,.25),rgba(166,107,255,.25) 55%,rgba(47,216,255,.2));
+  box-shadow:0 0 22px rgba(255,79,163,.55),inset 0 0 30px rgba(255,255,255,.06);display:flex;align-items:center}
+.hero .txt{flex:1}
+.hero h1{margin:0 0 6px;font-size:44px;line-height:1.05;color:#fff;text-shadow:0 0 10px #ff4fa3,0 0 24px #ff4fa3}
+.hero p{margin:0;font-size:20px;color:#e9dcff}
+.hero .art{width:210px;height:140px;flex-shrink:0}
+
+/* level */
+.lvl{display:flex;align-items:center;justify-content:center;margin:6px 0 16px}
+.lvl span{font-size:18px;margin-right:12px;color:#e9dcff}
+.lvl button{background:rgba(255,255,255,.07);border:3px solid rgba(255,255,255,.3);border-radius:18px;
+  padding:10px 22px;margin:0 6px;font-size:20px;font-weight:bold}
+.lvl button.on{border-color:#2fd8ff;background:rgba(47,216,255,.22);box-shadow:0 0 14px #2fd8ff}
+
+/* cards */
+.cards{display:flex;flex-wrap:wrap;justify-content:center}
+.card{width:440px;height:150px;margin:8px;border-radius:26px;border:3px solid;padding:14px 18px;display:flex;align-items:center;
+  text-align:left;background:rgba(20,6,48,.55)}
+.card svg{flex-shrink:0;margin-right:16px}
+.card b{display:block;font-size:26px;margin-bottom:4px}
+.card i{font-style:normal;font-size:17px;color:#e2d6ff}
+.c1{border-color:#ff4fa3;box-shadow:0 0 16px rgba(255,79,163,.6)}
+.c2{border-color:#2fd8ff;box-shadow:0 0 16px rgba(47,216,255,.6)}
+.c3{border-color:#ffd23f;box-shadow:0 0 16px rgba(255,210,63,.55)}
+.c4{border-color:#a66bff;box-shadow:0 0 16px rgba(166,107,255,.7)}
+.card:active{-webkit-transform:scale(.97);transform:scale(.97)}
+
+/* play */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.round{width:58px;height:58px;border-radius:29px;border:3px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);font-size:26px;padding:0}
+.prog{display:flex;align-items:center}
+.prog svg{margin:0 2px}
+.prog .cur{animation:bob 1s ease-in-out infinite}
+.prog .pop{animation:pop .5s ease-out}
+@keyframes bob{0%,100%{-webkit-transform:translateY(0);transform:translateY(0)}50%{-webkit-transform:translateY(-5px);transform:translateY(-5px)}}
+@keyframes pop{0%{-webkit-transform:scale(.2);transform:scale(.2)}70%{-webkit-transform:scale(1.35);transform:scale(1.35)}100%{-webkit-transform:scale(1);transform:scale(1)}}
+.acttitle{font-size:20px;color:#ffd6ec;text-shadow:0 0 8px #ff4fa3;margin-right:8px}
+.qbox{text-align:center;margin:6px 0 10px}
+.prompt{font-size:32px;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.prompt .nm{color:#ffd23f;text-shadow:0 0 10px rgba(255,210,63,.8);margin-left:10px}
+.prompt svg{margin-left:10px}
+.spk{margin-left:12px;width:46px;height:46px;border-radius:23px;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);font-size:20px;padding:0}
+.hint{font-size:18px;color:#d9c9ff;margin-top:4px;min-height:22px}
+.scene{min-height:200px;border-radius:26px;border:2px solid rgba(255,255,255,.18);background:rgba(10,2,30,.45);
+  padding:16px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.it{background:none;border:none;padding:6px;margin:4px;border-radius:20px;display:inline-block}
+.tap{border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);margin:8px;padding:10px}
+.slot{width:84px;height:84px;margin:4px;border-radius:18px;border:3px dashed #ffd23f;display:inline-flex;align-items:center;justify-content:center;
+  font-size:44px;color:#ffd23f;text-shadow:0 0 10px #ffd23f;animation:glow 1.4s ease-in-out infinite}
+.slot.filled{border-style:solid;animation:none}
+@keyframes glow{0%,100%{box-shadow:0 0 4px rgba(255,210,63,.4)}50%{box-shadow:0 0 18px rgba(255,210,63,.9)}}
+svg.shp{display:block;-webkit-filter:drop-shadow(0 0 6px rgba(255,255,255,.35));filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
+.grid{display:flex;flex-wrap:wrap;justify-content:center}
+.cell{display:flex;align-items:center;justify-content:center}
+
+.answers{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;min-height:100px}
+.ch{min-width:150px;min-height:90px;margin:7px;padding:10px 18px;border-radius:22px;border:3px solid #a66bff;
+  background:rgba(166,107,255,.18);font-size:30px;font-weight:bold;box-shadow:0 0 10px rgba(166,107,255,.5);display:inline-flex;align-items:center;justify-content:center}
+.ch.num{min-width:110px;font-size:40px}
+.good{border-color:#4be38a !important;background:rgba(75,227,138,.25) !important;box-shadow:0 0 22px #4be38a !important;animation:pop .45s ease-out}
+.dim{opacity:.3}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{-webkit-transform:translateX(0);transform:translateX(0)}20%,60%{-webkit-transform:translateX(-10px);transform:translateX(-10px)}40%,80%{-webkit-transform:translateX(10px);transform:translateX(10px)}}
+
+.kp{display:flex;align-items:center}
+.disp{width:130px;height:90px;border-radius:22px;border:3px solid #ffd23f;background:rgba(255,210,63,.12);font-size:54px;font-weight:bold;
+  display:flex;align-items:center;justify-content:center;margin-right:16px;box-shadow:0 0 14px rgba(255,210,63,.5)}
+.keys{width:460px;display:flex;flex-wrap:wrap}
+.key{width:80px;height:62px;margin:4px;border-radius:16px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);font-size:30px;font-weight:bold;padding:0}
+.key.ok{background:#4be38a;border-color:#c9ffe0;color:#0d3a20;width:80px}
+.key.del{background:rgba(255,79,163,.3)}
+
+.fb{text-align:center;font-size:30px;font-weight:bold;min-height:42px;margin-top:6px}
+.fb.y{color:#4be38a;text-shadow:0 0 12px #4be38a}
+.fb.n{color:#ff9ccc}
+.nextw{text-align:center;min-height:76px}
+.big{border:3px solid #ffd6ec;background:#ff4fa3;border-radius:28px;padding:14px 40px;font-size:28px;font-weight:bold;margin:6px 10px;
+  box-shadow:0 0 18px #ff4fa3}
+.big.alt{background:rgba(47,216,255,.25);border-color:#2fd8ff;box-shadow:0 0 18px rgba(47,216,255,.7)}
+
+.burst{position:fixed;left:50%;top:45%;width:0;height:0;pointer-events:none;z-index:5}
+.burst span{position:absolute;font-size:30px;color:#ffd23f;text-shadow:0 0 10px #ffd23f;animation:fly .9s ease-out forwards}
+@keyframes fly{0%{opacity:1;-webkit-transform:translate(0,0) scale(.5);transform:translate(0,0) scale(.5)}100%{opacity:0;-webkit-transform:translate(var(--x),var(--y)) scale(1.3);transform:translate(var(--x),var(--y)) scale(1.3)}}
+
+/* end */
+.end{text-align:center;padding-top:20px}
+.end h2{font-size:52px;margin:10px 0;color:#fff;text-shadow:0 0 12px #ff4fa3,0 0 30px #ff4fa3}
+.end .sc{font-size:30px;margin:6px 0 4px}
+.end .msg{font-size:22px;color:#e9dcff;margin-bottom:18px}
+.stars{margin:14px 0 22px}
+.stars span{font-size:40px;margin:0 2px;display:inline-block}
+
+@media (max-width:820px){
+  .card{width:340px;height:150px}
+  .hero h1{font-size:36px}
+  .hero .art{width:150px;height:110px}
+  .keys{width:360px}.key{width:62px}.key.ok{width:62px}
+}
+@media (max-width:600px){
+  .card{width:100%}
+  .hero .art{display:none}
+  .prompt{font-size:26px}
+  .keys{width:280px}.key{width:62px}
+  .kp{flex-direction:column}.disp{margin:0 0 10px}
+}
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<div id="app"></div>
+<div class="burst" id="burst"></div>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- data ---------- */
+  var COLORS = { pink: '#ff4fa3', violet: '#a66bff', cyan: '#2fd8ff', gold: '#ffd23f', green: '#4be38a' };
+  var CK = ['pink', 'violet', 'cyan', 'gold', 'green'];
+  var SIDES = { triangle: 3, square: 4, rectangle: 4, pentagon: 5, hexagon: 6, diamond: 4, circle: 0 };
+  var EASY_SH = ['circle', 'triangle', 'square', 'rectangle', 'star'];
+  var HARD_SH = ['circle', 'triangle', 'square', 'rectangle', 'star', 'pentagon', 'hexagon', 'diamond'];
+  var ROUND = 10;
+
+  var T = {
+    fr: {
+      title: 'Les Étoiles Néon', sub: 'Logique et formes : aide le groupe à chasser les ombres !',
+      acts: { shapes: 'Les formes', pattern: 'Suites logiques', odd: "L'intrus", count: 'Compte les formes' },
+      actsub: { shapes: 'Noms, côtés et coins', pattern: 'Trouve ce qui vient après', odd: 'Qui est différent ?', count: 'Observe bien et compte' },
+      level: 'Niveau', easy: 'Facile ⭐', hard: 'Défi 🔥', next: 'Suivant ➜', again: 'Rejouer', menu: 'Menu',
+      good: ['Bravo !', 'Super !', 'Génial !', 'Ombre chassée !', 'Tu brilles !'], bad: 'Essaie encore !',
+      endT: 'Concert sauvé !', endS: '{n} étoiles sur 10',
+      endM: ['Continue, tu progresses !', 'Très bien joué !', 'Tu es une vraie star !'],
+      q: {
+        name: 'Quelle est cette forme ?', find: 'Trouve la forme :', sides: 'Combien de côtés ?', corners: 'Combien de coins ?',
+        pattern: "Qu'est-ce qui vient ensuite ?", odd: "Touche l'intrus !", oddHint: "Lequel n'est pas comme les autres ?",
+        count: 'Combien y en a-t-il ?', countEasy: 'Toutes les couleurs comptent', countHard: 'Même forme et même couleur',
+        sidesHint: 'Compte les traits droits', cornersHint: 'Compte les pointes'
+      },
+      names: { circle: 'cercle', triangle: 'triangle', square: 'carré', rectangle: 'rectangle', pentagon: 'pentagone', hexagon: 'hexagone', star: 'étoile', diamond: 'losange' },
+      plur: { circle: 'cercles', triangle: 'triangles', square: 'carrés', rectangle: 'rectangles', pentagon: 'pentagones', hexagon: 'hexagones', star: 'étoiles', diamond: 'losanges' },
+      howMany: 'Combien de', voice: 'fr-FR'
+    },
+    en: {
+      title: 'The Neon Stars', sub: 'Logic and shapes: help the band chase the shadows away!',
+      acts: { shapes: 'Shapes', pattern: 'Patterns', odd: 'Odd one out', count: 'Count the shapes' },
+      actsub: { shapes: 'Names, sides and corners', pattern: 'Find what comes next', odd: 'Which one is different?', count: 'Look closely and count' },
+      level: 'Level', easy: 'Easy ⭐', hard: 'Challenge 🔥', next: 'Next ➜', again: 'Play again', menu: 'Menu',
+      good: ['Great!', 'Super!', 'Awesome!', 'Shadow gone!', 'You shine!'], bad: 'Try again!',
+      endT: 'Show saved!', endS: '{n} stars out of 10',
+      endM: ["Keep going, you're improving!", 'Well played!', "You're a real star!"],
+      q: {
+        name: 'What shape is this?', find: 'Find the shape:', sides: 'How many sides?', corners: 'How many corners?',
+        pattern: 'What comes next?', odd: 'Tap the odd one out!', oddHint: 'Which one is not like the others?',
+        count: 'How many are there?', countEasy: 'All colours count', countHard: 'Same shape and same colour',
+        sidesHint: 'Count the straight lines', cornersHint: 'Count the points'
+      },
+      names: { circle: 'circle', triangle: 'triangle', square: 'square', rectangle: 'rectangle', pentagon: 'pentagon', hexagon: 'hexagon', star: 'star', diamond: 'diamond' },
+      plur: { circle: 'circles', triangle: 'triangles', square: 'squares', rectangle: 'rectangles', pentagon: 'pentagons', hexagon: 'hexagons', star: 'stars', diamond: 'diamonds' },
+      howMany: 'How many', voice: 'en-GB'
+    },
+    es: {
+      title: 'Las Estrellas Neón', sub: 'Lógica y formas: ¡ayuda al grupo a ahuyentar las sombras!',
+      acts: { shapes: 'Las formas', pattern: 'Series lógicas', odd: 'El intruso', count: 'Cuenta las formas' },
+      actsub: { shapes: 'Nombres, lados y esquinas', pattern: 'Encuentra lo que sigue', odd: '¿Cuál es diferente?', count: 'Mira bien y cuenta' },
+      level: 'Nivel', easy: 'Fácil ⭐', hard: 'Reto 🔥', next: 'Siguiente ➜', again: 'Otra vez', menu: 'Menú',
+      good: ['¡Bravo!', '¡Súper!', '¡Genial!', '¡Sombra fuera!', '¡Brillas!'], bad: '¡Inténtalo otra vez!',
+      endT: '¡Concierto salvado!', endS: '{n} estrellas de 10',
+      endM: ['¡Sigue así, estás mejorando!', '¡Muy bien jugado!', '¡Eres una verdadera estrella!'],
+      q: {
+        name: '¿Qué forma es esta?', find: 'Encuentra la forma:', sides: '¿Cuántos lados?', corners: '¿Cuántas esquinas?',
+        pattern: '¿Qué viene después?', odd: '¡Toca el intruso!', oddHint: '¿Cuál no es como los demás?',
+        count: '¿Cuántos hay?', countEasy: 'Todos los colores cuentan', countHard: 'Misma forma y mismo color',
+        sidesHint: 'Cuenta las líneas rectas', cornersHint: 'Cuenta las puntas'
+      },
+      names: { circle: 'círculo', triangle: 'triángulo', square: 'cuadrado', rectangle: 'rectángulo', pentagon: 'pentágono', hexagon: 'hexágono', star: 'estrella', diamond: 'rombo' },
+      plur: { circle: 'círculos', triangle: 'triángulos', square: 'cuadrados', rectangle: 'rectángulos', pentagon: 'pentágonos', hexagon: 'hexágonos', star: 'estrellas', diamond: 'rombos' },
+      howMany: 'Cuántos', voice: 'es-ES'
+    }
+  };
+
+  /* ---------- storage ---------- */
+  function load(k, d) { try { var v = window.localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function save(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+
+  var S = {
+    lang: load('neon_lang', 'fr'), level: load('neon_level', 'easy'),
+    screen: 'home', act: null, q: null, idx: 0, score: 0, results: [],
+    first: true, solved: false, wrong: {}, lastWrong: -1, input: '', fb: '', fbType: '', lastSig: ''
+  };
+  if (!T[S.lang]) { S.lang = 'fr'; }
+  function L() { return T[S.lang]; }
+
+  /* ---------- helpers ---------- */
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function shuffle(a) { var b = a.slice(), i, j, t; for (i = b.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
+  function sample(a, n) { return shuffle(a).slice(0, n); }
+  function without(a, x) { var r = [], i; for (i = 0; i < a.length; i++) { if (a[i] !== x) { r.push(a[i]); } } return r; }
+  function key(it) { return it.s + '-' + it.c; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  /* ---------- drawing ---------- */
+  function poly(n, r, cx, cy, start) {
+    var p = [], i, a;
+    for (i = 0; i < n; i++) { a = (start + 360 * i / n) * Math.PI / 180; p.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1)); }
+    return p.join(' ');
+  }
+  function starPts() {
+    var p = [], i, a, r;
+    for (i = 0; i < 10; i++) { r = i % 2 ? 19 : 45; a = (-90 + 36 * i) * Math.PI / 180; p.push((50 + r * Math.cos(a)).toFixed(1) + ',' + (54 + r * Math.sin(a)).toFixed(1)); }
+    return p.join(' ');
+  }
+  function shapeSVG(s, c, size, rot) {
+    var outline = c === 'outline';
+    var fill = outline ? 'none' : COLORS[c];
+    var sw = outline ? 7 : 4;
+    var inner;
+    switch (s) {
+      case 'circle': inner = '<circle cx="50" cy="50" r="40"/>'; break;
+      case 'triangle': inner = '<polygon points="' + poly(3, 46, 50, 58, -90) + '"/>'; break;
+      case 'square': inner = '<rect x="13" y="13" width="74" height="74" rx="4"/>'; break;
+      case 'rectangle': inner = '<rect x="4" y="27" width="92" height="46" rx="4"/>'; break;
+      case 'pentagon': inner = '<polygon points="' + poly(5, 44, 50, 54, -90) + '"/>'; break;
+      case 'hexagon': inner = '<polygon points="' + poly(6, 44, 50, 50, 0) + '"/>'; break;
+      case 'star': inner = '<polygon points="' + starPts() + '"/>'; break;
+      case 'diamond': inner = '<polygon points="50,4 82,50 50,96 18,50"/>'; break;
+    }
+    var g = rot ? ' transform="rotate(' + rot + ' 50 50)"' : '';
+    return '<svg class="shp" viewBox="0 0 100 100" width="' + size + '" height="' + size + '"><g' + g + ' fill="' + fill +
+      '" stroke="' + (outline ? '#fff' : 'rgba(255,255,255,.9)') + '" stroke-width="' + sw + '" stroke-linejoin="round">' + inner + '</g></svg>';
+  }
+  /* little shadow monster (original design) */
+  function blobSVG(size, cls) {
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 40 40" width="' + size + '" height="' + size + '">' +
+      '<path d="M11 9 L13 3 L16 8 M24 8 L27 3 L29 9" fill="#2a1450" stroke="#a66bff" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<path d="M6 30 C4 16 12 7 20 7 C28 7 36 16 34 30 C32 36 29 32 27 36 C25 32 22 37 20 33 C18 37 15 32 13 36 C11 32 8 36 6 30 Z" fill="#2a1450" stroke="#a66bff" stroke-width="2"/>' +
+      '<circle cx="15" cy="20" r="3.4" fill="#fff"/><circle cx="25" cy="20" r="3.4" fill="#fff"/>' +
+      '<circle cx="15.8" cy="20.6" r="1.6" fill="#1b0a3a"/><circle cx="25.8" cy="20.6" r="1.6" fill="#1b0a3a"/></svg>';
+  }
+  function starSVG(size, color, cls) {
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 100 100" width="' + size + '" height="' + size + '"><polygon points="' + starPts() +
+      '" fill="' + color + '" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>';
+  }
+  /* light stick + stage art (original) */
+  function stickSVG(w, h) {
+    return '<svg viewBox="0 0 210 140" width="' + w + '" height="' + h + '">' +
+      '<defs><radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ff9ccc"/><stop offset="1" stop-color="#ff4fa3" stop-opacity="0"/></radialGradient></defs>' +
+      '<circle cx="70" cy="48" r="44" fill="url(#gl)" opacity=".7"/>' +
+      '<rect x="62" y="70" width="16" height="62" rx="7" fill="#ffd6ec" stroke="#fff" stroke-width="3" transform="rotate(-18 70 100)"/>' +
+      '<polygon points="' + (function () { var p = [], i, a, r; for (i = 0; i < 10; i++) { r = i % 2 ? 13 : 30; a = (-90 + 36 * i) * Math.PI / 180; p.push((70 + r * Math.cos(a)).toFixed(1) + ',' + (48 + r * Math.sin(a)).toFixed(1)); } return p.join(' '); })() +
+      '" fill="#ff4fa3" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>' +
+      '<g transform="translate(130,58)">' + blobInner() + '</g>' +
+      '<text x="120" y="40" font-size="22" fill="#2fd8ff">✦</text><text x="185" y="30" font-size="16" fill="#ffd23f">✦</text><text x="20" y="120" font-size="18" fill="#a66bff">✦</text>' +
+      '</svg>';
+  }
+  function blobInner() {
+    return '<g transform="scale(1.6)" opacity=".85"><path d="M11 9 L13 3 L16 8 M24 8 L27 3 L29 9" fill="#2a1450" stroke="#a66bff" stroke-width="1.6"/>' +
+      '<path d="M6 30 C4 16 12 7 20 7 C28 7 36 16 34 30 C32 36 29 32 27 36 C25 32 22 37 20 33 C18 37 15 32 13 36 C11 32 8 36 6 30 Z" fill="#2a1450" stroke="#a66bff" stroke-width="2"/>' +
+      '<path d="M12 21 Q15 17 18 21 M22 21 Q25 17 28 21" stroke="#fff" stroke-width="2" fill="none"/></g>';
+  }
+
+  /* ---------- generators ---------- */
+  function choicesNum(ans, n, lo, hi) {
+    var c = [ans], tries = 0, v;
+    while (c.length < n && tries < 50) { v = ans + ri(-2, 2); tries++; if (v >= lo && v <= hi && c.indexOf(v) < 0) { c.push(v); } }
+    for (v = lo; c.length < n && v <= hi; v++) { if (c.indexOf(v) < 0) { c.push(v); } }
+    return shuffle(c).map(function (x) { return { t: 'num', v: x, ok: x === ans }; });
+  }
+
+  function genShapes(hard) {
+    var r = Math.random(), s, pool = hard ? HARD_SH : EASY_SH, n = hard ? 4 : 3, c;
+    if (r < (hard ? 0.3 : 0.4)) {
+      s = pick(pool);
+      var names = [s].concat(sample(without(pool, s), n - 1));
+      return { kind: 'name', mode: 'choice', shape: s, color: pick(CK), sig: 'name' + s,
+        choices: shuffle(names).map(function (x) { return { t: 'name', v: x, ok: x === s }; }) };
+    }
+    if (r < (hard ? 0.6 : 0.75)) {
+      s = pick(pool);
+      var others;
+      if (hard && (s === 'square' || s === 'rectangle' || s === 'diamond')) {
+        others = without(without(['square', 'rectangle', 'diamond'], s), 'x').concat(sample(without(without(without(pool, 'square'), 'rectangle'), 'diamond'), 1));
+      } else {
+        others = sample(without(pool, s), n - 1);
+      }
+      var items = [s].concat(others.slice(0, n - 1));
+      return { kind: 'find', mode: 'tap', shape: s, sig: 'find' + s,
+        choices: shuffle(items).map(function (x) { return { t: 'item', v: { s: x, c: pick(CK) }, ok: x === s }; }) };
+    }
+    var sp = hard ? ['triangle', 'square', 'rectangle', 'pentagon', 'hexagon', 'diamond', 'circle'] : ['triangle', 'square', 'rectangle'];
+    s = pick(sp);
+    var kind = hard && Math.random() < 0.5 ? 'corners' : 'sides';
+    c = pick(CK);
+    if (hard) { return { kind: kind, mode: 'keypad', shape: s, color: c, ans: SIDES[s], sig: kind + s }; }
+    return { kind: kind, mode: 'choice', shape: s, color: c, sig: kind + s, choices: choicesNum(SIDES[s], 3, 2, 6) };
+  }
+
+  function genPattern(hard) {
+    var unit = [], len, ans, seq = [], i, cands = [], picked, nCh = hard ? 4 : 3;
+    if (!hard) {
+      var p = pick([2, 3]), c0 = pick(CK), s0 = pick(EASY_SH), byShape = Math.random() < 0.55;
+      var vals = byShape ? sample(EASY_SH, p + 1) : sample(CK, p + 1);
+      for (i = 0; i < p; i++) { unit.push(byShape ? { s: vals[i], c: c0 } : { s: s0, c: vals[i] }); }
+      cands = unit.concat([byShape ? { s: vals[p], c: c0 } : { s: s0, c: vals[p] }]);
+      len = p === 2 ? ri(5, 6) : ri(6, 8);
+      for (i = 0; i < len; i++) { seq.push(unit[i % p]); }
+      ans = unit[len % p];
+    } else {
+      var type = pick(['AAB', 'ABB', 'ABC', 'ABCD', 'AABB', 'two', 'two']);
+      if (type === 'two') {
+        var sh = sample(HARD_SH, 3), co = sample(CK, 4);
+        len = ri(6, 8);
+        for (i = 0; i < len; i++) { seq.push({ s: sh[i % 2], c: co[i % 3] }); }
+        ans = { s: sh[len % 2], c: co[len % 3] };
+        var a, b;
+        for (a = 0; a < 2; a++) { for (b = 0; b < 3; b++) { cands.push({ s: sh[a], c: co[b] }); } }
+        cands.push({ s: sh[2], c: ans.c }, { s: ans.s, c: co[3] });
+      } else {
+        var pat = type.split(''), letters = {}, shs = sample(HARD_SH, 4), cos = shuffle(CK), k = 0;
+        for (i = 0; i < pat.length; i++) { if (!letters[pat[i]]) { letters[pat[i]] = { s: shs[k], c: cos[k] }; k++; } }
+        for (i = 0; i < pat.length; i++) { unit.push(letters[pat[i]]); }
+        var pl = unit.length;
+        len = Math.min(2 * pl + ri(0, pl - 1), 9);
+        for (i = 0; i < len; i++) { seq.push(unit[i % pl]); }
+        ans = unit[len % pl];
+        for (var l in letters) { if (letters.hasOwnProperty(l)) { cands.push(letters[l]); } }
+        cands.push({ s: ans.s, c: cos[4] }, { s: shs[3] === ans.s ? shs[0] : shs[3], c: ans.c });
+      }
+    }
+    picked = [ans];
+    var seen = {}; seen[key(ans)] = 1;
+    cands = shuffle(cands);
+    for (i = 0; i < cands.length && picked.length < nCh; i++) { if (!seen[key(cands[i])]) { seen[key(cands[i])] = 1; picked.push(cands[i]); } }
+    return { kind: 'pattern', mode: 'choice', seq: seq, ans: ans, sig: 'pat' + key(ans) + seq.length,
+      choices: shuffle(picked).map(function (x) { return { t: 'item', v: x, ok: key(x) === key(ans) }; }) };
+  }
+
+  function genOdd(hard) {
+    var items = [], i, odd;
+    if (!hard) {
+      var byShape = Math.random() < 0.6, c = pick(CK), s = pick(EASY_SH), A, B;
+      if (byShape) {
+        A = pick(EASY_SH); B = pick(without(EASY_SH, A));
+        if ((A === 'square' && B === 'rectangle') || (A === 'rectangle' && B === 'square')) { B = 'circle'; if (A === 'circle') { B = 'star'; } }
+        for (i = 0; i < 3; i++) { items.push({ s: A, c: c }); } odd = { s: B, c: c };
+      } else {
+        A = pick(CK); B = pick(without(CK, A));
+        for (i = 0; i < 3; i++) { items.push({ s: s, c: A }); } odd = { s: s, c: B };
+      }
+    } else {
+      var rule = Math.random() < 0.5 ? 'shape' : 'color', cs = shuffle(CK), ss;
+      if (rule === 'shape') {
+        var a = pick(HARD_SH), pool = without(HARD_SH, a);
+        if (a === 'square') { pool = without(pool, 'diamond'); } if (a === 'diamond') { pool = without(pool, 'square'); }
+        var b = pick(pool);
+        for (i = 0; i < 4; i++) { items.push({ s: a, c: cs[i] }); } odd = { s: b, c: cs[4] };
+      } else {
+        ss = sample(HARD_SH, 5); var cc = cs[0];
+        for (i = 0; i < 4; i++) { items.push({ s: ss[i], c: cc }); } odd = { s: ss[4], c: cs[1] };
+      }
+    }
+    items.push(odd);
+    return { kind: 'odd', mode: 'tap', sig: 'odd' + key(odd),
+      choices: shuffle(items).map(function (x) { return { t: 'item', v: x, ok: x === odd }; }) };
+  }
+
+  function genCount(hard) {
+    var cells = hard ? 15 : 12, total, k, t, tc = null, pool, items = [], i, it;
+    if (!hard) {
+      pool = ['circle', 'triangle', 'square', 'star'];
+      t = pick(pool); k = ri(1, 4); total = ri(Math.max(5, k + 2), 8);
+      var others = sample(without(pool, t), 2);
+      for (i = 0; i < k; i++) { items.push({ s: t, c: pick(CK) }); }
+      for (i = k; i < total; i++) { items.push({ s: pick(others), c: pick(CK) }); }
+    } else {
+      pool = ['circle', 'triangle', 'square', 'star', 'hexagon'];
+      t = pick(pool); tc = pick(CK); k = ri(2, 6); total = ri(Math.max(9, k + 5), 13);
+      for (i = 0; i < k; i++) { items.push({ s: t, c: tc }); }
+      /* make sure tricky look-alikes are present */
+      items.push({ s: t, c: pick(without(CK, tc)) });
+      items.push({ s: pick(without(pool, t)), c: tc });
+      while (items.length < total) {
+        it = { s: pick(pool), c: pick(CK) };
+        if (!(it.s === t && it.c === tc)) { items.push(it); }
+      }
+    }
+    var grid = [];
+    for (i = 0; i < cells; i++) { grid.push(i < items.length ? items[i] : null); }
+    grid = shuffle(grid).map(function (g) { if (g) { g.rot = g.s === 'circle' ? 0 : ri(-15, 15); g.dx = ri(-8, 8); g.dy = ri(-8, 8); } return g; });
+    var q = { kind: 'count', shape: t, color: tc, grid: grid, cols: hard ? 5 : 4, ans: k, sig: 'cnt' + t + k };
+    if (hard) { q.mode = 'keypad'; } else { q.mode = 'choice'; q.choices = choicesNum(k, 3, 1, 8); }
+    return q;
+  }
+
+  var GEN = { shapes: genShapes, pattern: genPattern, odd: genOdd, count: genCount };
+
+  function newQ() {
+    var q, n = 0;
+    do { q = GEN[S.act](S.level === 'hard'); n++; } while (q.sig === S.lastSig && n < 8);
+    S.lastSig = q.sig; S.q = q; S.first = true; S.solved = false; S.wrong = {}; S.lastWrong = -1; S.input = ''; S.fb = ''; S.fbType = '';
+  }
+
+  /* ---------- speech ---------- */
+  function questionText() {
+    var q = S.q, l = L();
+    switch (q.kind) {
+      case 'name': return l.q.name;
+      case 'find': return l.q.find + ' ' + l.names[q.shape];
+      case 'sides': return l.q.sides;
+      case 'corners': return l.q.corners;
+      case 'pattern': return l.q.pattern;
+      case 'odd': return l.q.odd;
+      case 'count': return l.howMany + ' ' + l.plur[q.shape] + ' ? ' + (q.color ? l.q.countHard : l.q.countEasy);
+    }
+    return '';
+  }
+  function speak(txt) {
+    try {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { return; }
+      window.speechSynthesis.cancel();
+      var u = new window.SpeechSynthesisUtterance(txt); u.lang = L().voice; u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* ---------- render ---------- */
+  var app = document.getElementById('app');
+
+  function langBar() {
+    var h = '<div class="langs">', ls = ['fr', 'en', 'es'], i;
+    for (i = 0; i < ls.length; i++) { h += '<button data-act="lang" data-v="' + ls[i] + '" class="' + (S.lang === ls[i] ? 'on' : '') + '">' + ls[i].toUpperCase() + '</button>'; }
+    return h + '</div>';
+  }
+
+  function cardIcon(a) {
+    var w = 120, h = 100;
+    if (a === 'shapes') { return '<svg viewBox="0 0 120 100" width="' + w + '" height="' + h + '"><g transform="translate(0,20) scale(.6)">' + innerOf('triangle', 'pink') + '</g><g transform="translate(40,10) scale(.5)">' + innerOf('circle', 'cyan') + '</g><g transform="translate(66,40) scale(.55)">' + innerOf('square', 'gold') + '</g></svg>'; }
+    if (a === 'pattern') { return '<svg viewBox="0 0 120 100" width="' + w + '" height="' + h + '"><g transform="translate(2,34) scale(.3)">' + innerOf('circle', 'pink') + '</g><g transform="translate(34,34) scale(.3)">' + innerOf('triangle', 'cyan') + '</g><g transform="translate(66,34) scale(.3)">' + innerOf('circle', 'pink') + '</g><text x="100" y="62" font-size="30" font-weight="bold" fill="#ffd23f" text-anchor="middle">?</text></svg>'; }
+    if (a === 'odd') { return '<svg viewBox="0 0 120 100" width="' + w + '" height="' + h + '"><g transform="translate(4,8) scale(.4)">' + innerOf('star', 'gold') + '</g><g transform="translate(62,8) scale(.4)">' + innerOf('star', 'gold') + '</g><g transform="translate(4,54) scale(.4)">' + innerOf('star', 'gold') + '</g><g transform="translate(62,54) scale(.4)">' + innerOf('circle', 'violet') + '</g></svg>'; }
+    return '<svg viewBox="0 0 120 100" width="' + w + '" height="' + h + '"><g transform="translate(6,6) scale(.34)">' + innerOf('triangle', 'violet') + '</g><g transform="translate(46,14) scale(.3)">' + innerOf('star', 'pink') + '</g><g transform="translate(80,4) scale(.34)">' + innerOf('triangle', 'cyan') + '</g><g transform="translate(20,56) scale(.32)">' + innerOf('circle', 'gold') + '</g><g transform="translate(66,54) scale(.36)">' + innerOf('triangle', 'green') + '</g></svg>';
+  }
+  function innerOf(s, c) { return shapeSVG(s, c, 100).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, ''); }
+
+  function renderHome() {
+    var l = L(), acts = ['shapes', 'pattern', 'odd', 'count'], h = '', i;
+    h += '<div class="hdr"><div class="brand">' + starSVG(34, '#ff4fa3') + '<b>' + esc(l.title) + '</b></div>' + langBar() + '</div>';
+    h += '<div class="hero"><div class="txt"><h1>' + esc(l.title) + '</h1><p>' + esc(l.sub) + '</p></div><div class="art">' + stickSVG('100%', '100%') + '</div></div>';
+    h += '<div class="lvl"><span>' + esc(l.level) + '</span><button data-act="level" data-v="easy" class="' + (S.level === 'easy' ? 'on' : '') + '">' + esc(l.easy) + '</button>' +
+      '<button data-act="level" data-v="hard" class="' + (S.level === 'hard' ? 'on' : '') + '">' + esc(l.hard) + '</button></div>';
+    h += '<div class="cards">';
+    for (i = 0; i < acts.length; i++) {
+      h += '<button class="card c' + (i + 1) + '" data-act="start" data-v="' + acts[i] + '">' + cardIcon(acts[i]) + '<div><b>' + esc(l.acts[acts[i]]) + '</b><i>' + esc(l.actsub[acts[i]]) + '</i></div></button>';
+    }
+    h += '</div>';
+    app.innerHTML = h;
+  }
+
+  function progress() {
+    var h = '<div class="prog">', i;
+    for (i = 0; i < ROUND; i++) {
+      if (i < S.results.length) { h += starSVG(30, S.results[i] ? '#ffd23f' : '#c9bde6', i === S.results.length - 1 && S.solved ? 'pop' : ''); }
+      else { h += blobSVG(30, i === S.idx ? 'cur' : ''); }
+    }
+    return h + '</div>';
+  }
+
+  function choiceClass(i) {
+    var c = '';
+    if (S.wrong[i]) { c += i === S.lastWrong ? ' dim shake' : ' dim'; }
+    if (S.solved && S.q.choices[i].ok) { c += ' good'; }
+    return c;
+  }
+
+  function sceneHTML() {
+    var q = S.q, h = '', i, it, sz;
+    if (q.kind === 'name' || q.kind === 'sides' || q.kind === 'corners') {
+      return '<div class="it">' + shapeSVG(q.shape, q.color, 180) + '</div>';
+    }
+    if (q.kind === 'pattern') {
+      sz = q.seq.length > 7 ? 70 : 80;
+      for (i = 0; i < q.seq.length; i++) { h += '<div class="it">' + shapeSVG(q.seq[i].s, q.seq[i].c, sz) + '</div>'; }
+      h += '<div class="slot' + (S.solved ? ' filled' : '') + '">' + (S.solved ? shapeSVG(q.ans.s, q.ans.c, 66) : '?') + '</div>';
+      return h;
+    }
+    if (q.mode === 'tap') {
+      sz = q.choices.length > 4 ? 110 : 130;
+      for (i = 0; i < q.choices.length; i++) {
+        it = q.choices[i].v;
+        h += '<button class="it tap' + choiceClass(i) + '" data-act="pick" data-v="' + i + '"' + (S.solved ? ' disabled' : '') + '>' + shapeSVG(it.s, it.c, sz) + '</button>';
+      }
+      return h;
+    }
+    if (q.kind === 'count') {
+      var cw = q.cols === 5 ? 96 : 110, ss = q.cols === 5 ? 64 : 76;
+      h = '<div class="grid" style="width:' + (cw * q.cols) + 'px">';
+      for (i = 0; i < q.grid.length; i++) {
+        it = q.grid[i];
+        h += '<div class="cell" style="width:' + cw + 'px;height:' + (cw - 14) + 'px">' +
+          (it ? '<div style="-webkit-transform:translate(' + it.dx + 'px,' + it.dy + 'px);transform:translate(' + it.dx + 'px,' + it.dy + 'px)">' + shapeSVG(it.s, it.c, ss, it.rot) + '</div>' : '') + '</div>';
+      }
+      return h + '</div>';
+    }
+    return h;
+  }
+
+  function promptHTML() {
+    var q = S.q, l = L(), t = '', hint = '';
+    switch (q.kind) {
+      case 'name': t = esc(l.q.name); break;
+      case 'find': t = esc(l.q.find) + '<span class="nm">' + esc(l.names[q.shape]) + '</span>'; break;
+      case 'sides': t = esc(l.q.sides); hint = l.q.sidesHint; break;
+      case 'corners': t = esc(l.q.corners); hint = l.q.cornersHint; break;
+      case 'pattern': t = esc(l.q.pattern); break;
+      case 'odd': t = esc(l.q.odd); hint = l.q.oddHint; break;
+      case 'count': t = esc(l.q.count) + shapeSVG(q.shape, q.color || 'outline', 56); hint = q.color ? l.q.countHard : l.q.countEasy; break;
+    }
+    return '<div class="qbox"><div class="prompt">' + t + '<button class="spk" data-act="speak">🔊</button></div><div class="hint">' + esc(hint) + '</div></div>';
+  }
+
+  function answersHTML() {
+    var q = S.q, h = '', i, c, l = L();
+    if (q.mode === 'choice') {
+      for (i = 0; i < q.choices.length; i++) {
+        c = q.choices[i];
+        var inner = c.t === 'num' ? String(c.v) : c.t === 'name' ? esc(l.names[c.v]) : shapeSVG(c.v.s, c.v.c, 70);
+        h += '<button class="ch' + (c.t === 'num' ? ' num' : '') + choiceClass(i) + '" data-act="pick" data-v="' + i + '"' + (S.solved ? ' disabled' : '') + '>' + inner + '</button>';
+      }
+      return h;
+    }
+    if (q.mode === 'keypad') {
+      h = '<div class="kp"><div class="disp' + (S.solved ? ' good' : '') + (S.lastWrong === 0 ? ' shake' : '') + '">' + (S.solved ? q.ans : (S.input || '&nbsp;')) + '</div><div class="keys">';
+      var ks = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+      for (i = 0; i < ks.length; i++) { h += '<button class="key" data-act="key" data-v="' + ks[i] + '">' + ks[i] + '</button>'; }
+      h += '<button class="key del" data-act="del">⌫</button><button class="key ok" data-act="ok">✓</button></div></div>';
+      return h;
+    }
+    return '';
+  }
+
+  function renderPlay() {
+    var l = L(), h = '';
+    h += '<div class="top"><button class="round" data-act="home">🏠</button>' + progress() + '<span class="acttitle">' + esc(l.acts[S.act]) + '</span></div>';
+    h += promptHTML();
+    h += '<div class="scene">' + sceneHTML() + '</div>';
+    h += '<div class="answers">' + (S.solved && S.q.mode === 'tap' ? '' : answersHTML()) + '</div>';
+    h += '<div class="fb ' + S.fbType + '">' + esc(S.fb) + '</div>';
+    h += '<div class="nextw">' + (S.solved ? '<button class="big" data-act="next">' + esc(l.next) + '</button>' : '') + '</div>';
+    app.innerHTML = h;
+  }
+
+  function renderEnd() {
+    var l = L(), h = '<div class="hdr"><div class="brand">' + starSVG(34, '#ff4fa3') + '<b>' + esc(l.title) + '</b></div>' + langBar() + '</div>', i;
+    h += '<div class="end">' + stickSVG(240, 160) + '<h2>' + esc(l.endT) + '</h2>';
+    h += '<div class="stars">';
+    for (i = 0; i < ROUND; i++) { h += '<span>' + starSVG(40, S.results[i] ? '#ffd23f' : '#4a3a74') + '</span>'; }
+    h += '</div><div class="sc">' + esc(l.endS.replace('{n}', S.score)) + '</div>';
+    h += '<div class="msg">' + esc(l.endM[S.score >= 9 ? 2 : S.score >= 6 ? 1 : 0]) + '</div>';
+    h += '<button class="big" data-act="again">' + esc(l.again) + '</button><button class="big alt" data-act="home">' + esc(l.menu) + '</button></div>';
+    app.innerHTML = h;
+  }
+
+  function render() {
+    if (S.screen === 'home') { renderHome(); } else if (S.screen === 'play') { renderPlay(); } else { renderEnd(); }
+  }
+
+  function burst() {
+    var b = document.getElementById('burst'), h = '', i, a, d;
+    for (i = 0; i < 10; i++) { a = i * 36 * Math.PI / 180; d = 120 + Math.random() * 60; h += '<span style="--x:' + Math.round(Math.cos(a) * d) + 'px;--y:' + Math.round(Math.sin(a) * d) + 'px">✦</span>'; }
+    b.innerHTML = h;
+    setTimeout(function () { b.innerHTML = ''; }, 950);
+  }
+
+  function correct() {
+    S.solved = true;
+    if (S.first) { S.score++; }
+    S.results.push(S.first);
+    S.fb = pick(L().good); S.fbType = 'y';
+    render(); burst();
+  }
+  function wrong(i) {
+    S.first = false; S.wrong[i] = true; S.lastWrong = i;
+    S.fb = L().bad; S.fbType = 'n';
+    render();
+  }
+
+  /* ---------- actions ---------- */
+  function act(a, v) {
+    switch (a) {
+      case 'lang': S.lang = v; save('neon_lang', v); document.documentElement.lang = v; render(); break;
+      case 'level': S.level = v; save('neon_level', v); render(); break;
+      case 'start': S.act = v; S.idx = 0; S.score = 0; S.results = []; S.lastSig = ''; S.screen = 'play'; newQ(); render(); break;
+      case 'again': act('start', S.act); break;
+      case 'home': S.screen = 'home'; render(); break;
+      case 'speak': speak(questionText()); break;
+      case 'pick':
+        if (S.solved) { return; }
+        var i = +v;
+        if (S.wrong[i]) { return; }
+        if (S.q.choices[i].ok) { correct(); } else { wrong(i); }
+        break;
+      case 'key':
+        if (S.solved) { return; }
+        if (S.input.length < 2) { S.input = S.input === '0' ? v : S.input + v; }
+        S.lastWrong = -1; render(); break;
+      case 'del': if (S.solved) { return; } S.input = S.input.slice(0, -1); S.lastWrong = -1; render(); break;
+      case 'ok':
+        if (S.solved || S.input === '') { return; }
+        if (+S.input === S.q.ans) { correct(); } else { S.input = ''; wrong(0); }
+        break;
+      case 'next':
+        S.idx++;
+        if (S.idx >= ROUND) { S.screen = 'end'; render(); } else { newQ(); render(); }
+        break;
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== document && !(el.getAttribute && el.getAttribute('data-act'))) { el = el.parentNode; }
+    if (!el || el === document) { return; }
+    if (el.disabled) { return; }
+    act(el.getAttribute('data-act'), el.getAttribute('data-v'));
+  }, false);
+
+  /* twinkling sky */
+  (function () {
+    var sky = document.getElementById('sky'), h = '', i;
+    for (i = 0; i < 26; i++) {
+      h += '<span class="tw" style="left:' + ri(0, 100) + '%;top:' + ri(0, 100) + '%;font-size:' + ri(8, 18) + 'px;animation-delay:' + (Math.random() * 3).toFixed(2) + 's">✦</span>';
+    }
+    sky.innerHTML = h;
+  })();
+
+  document.documentElement.lang = S.lang;
+  render();
+
+  /* test hook */
+  window.__neon = { S: S, act: act, GEN: GEN };
+})();
+</script>
+</body>
+</html>
