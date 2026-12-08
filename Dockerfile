@@ -3,7 +3,7 @@ FROM nginxinc/nginx-unprivileged:alpine
 COPY <<'CONF' /etc/nginx/conf.d/default.conf
 server {
     listen 8080;
-    root /usr/share/nginx/html;
+    root /srv/site;
     index index.html;
     server_tokens off;
     # TLS terminates at Scaleway: keep redirects relative (no http://host:8080/...)
@@ -27,5 +27,6 @@ server {
 }
 CONF
 
-COPY . /usr/share/nginx/html
+# Own docroot: the base image welcome page in /usr/share/nginx/html is never served
+COPY . /srv/site
 EXPOSE 8080
