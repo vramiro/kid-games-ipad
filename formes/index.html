@@ -26,6 +26,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
 .hdr{display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center}
 .brand svg{margin-right:10px}
+.tohome{display:inline-block;width:46px;height:46px;line-height:40px;margin-right:12px;border-radius:23px;border:3px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);font-size:22px;text-align:center;text-decoration:none}
 .brand b{font-size:22px;letter-spacing:1px;color:#ffd6ec;text-shadow:0 0 8px #ff4fa3}
 .langs button{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35);border-radius:20px;
   padding:7px 13px;margin-left:6px;font-size:16px;font-weight:bold}
@@ -478,7 +479,7 @@ svg.shp{display:block;-webkit-filter:drop-shadow(0 0 6px rgba(255,255,255,.35));
 
   function renderHome() {
     var l = L(), acts = ['shapes', 'pattern', 'odd', 'count'], h = '', i;
-    h += '<div class="hdr"><div class="brand">' + starSVG(34, '#ff4fa3') + '<b>' + esc(l.title) + '</b></div>' + langBar() + '</div>';
+    h += '<div class="hdr"><div class="brand"><a class="tohome" href="/" aria-label="Menu">🏠</a>' + starSVG(34, '#ff4fa3') + '<b>' + esc(l.title) + '</b></div>' + langBar() + '</div>';
     h += '<div class="hero"><div class="txt"><h1>' + esc(l.title) + '</h1><p>' + esc(l.sub) + '</p></div><div class="art">' + stickSVG('100%', '100%') + '</div></div>';
     h += '<div class="lvl"><span>' + esc(l.level) + '</span><button data-act="level" data-v="easy" class="' + (S.level === 'easy' ? 'on' : '') + '">' + esc(l.easy) + '</button>' +
       '<button data-act="level" data-v="hard" class="' + (S.level === 'hard' ? 'on' : '') + '">' + esc(l.hard) + '</button></div>';
@@ -584,7 +585,7 @@ svg.shp{display:block;-webkit-filter:drop-shadow(0 0 6px rgba(255,255,255,.35));
   }
 
   function renderEnd() {
-    var l = L(), h = '<div class="hdr"><div class="brand">' + starSVG(34, '#ff4fa3') + '<b>' + esc(l.title) + '</b></div>' + langBar() + '</div>', i;
+    var l = L(), h = '<div class="hdr"><div class="brand"><a class="tohome" href="/" aria-label="Menu">🏠</a>' + starSVG(34, '#ff4fa3') + '<b>' + esc(l.title) + '</b></div>' + langBar() + '</div>', i;
     h += '<div class="end">' + stickSVG(240, 160) + '<h2>' + esc(l.endT) + '</h2>';
     h += '<div class="stars">';
     for (i = 0; i < ROUND; i++) { h += '<span>' + starSVG(40, S.results[i] ? '#ffd23f' : '#4a3a74') + '</span>'; }
